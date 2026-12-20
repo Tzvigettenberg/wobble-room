@@ -1,5 +1,5 @@
-# Wobble Party
+# Eryndor flow prototype
 
-Browser party game for 2-6 friends with voice chat: a random 60-second mini-game every round, points across rounds, and a curse for whoever won the last one. The whole game is `index.html`; each mini-game is one entry in the `GAMES` block.
+Mobile-first browser prototype of the Eryndor loop: build a village on a grid, sail out on Archero-style room expeditions, bring loot home, craft gear and upgrade. Solo or in a party with friends. The whole game is `index.html`; tunable numbers are in the DATA block at the top of the script.
 
 Play: https://tzvigettenberg.github.io/wobble-room/
