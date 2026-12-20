@@ -1,5 +1,5 @@
-# Special Needs Attack Helicopter Simulator
+# Group Chat Rumble
 
-Browser co-op helicopter game with voice chat. One pilot, one gunner, a pile of self-inflicted conditions. The whole game is `index.html`.
+Browser platform brawler for 2-4 friends with voice chat. 3D view, flat-plane fighting. The whole game is `index.html`; fighters are defined in the `FIGHTERS` block at the top of the script.
 
 Play: https://tzvigettenberg.github.io/wobble-room/
