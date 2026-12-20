@@ -180,9 +180,9 @@ function wireCall(call) { call.on('stream', s => attachVoice(call.peer, call, s)
 function callPeer(id) { if (id === myId || voices.has(id)) return; const c = peer.call(id, localStream); if (c) wireCall(c); }
 
 /* ===================== sound effects + music (all synthesized, no files) ===================== */
-let sfxBus = null, musBus = null, musicOn = true;
-try { musicOn = localStorage.getItem('gcr-music') !== '0'; } catch (e) {}
-function setupBuses() { const comp = actx.createDynamicsCompressor(); comp.connect(actx.destination); sfxBus = actx.createGain(); sfxBus.gain.value = 0.85; sfxBus.connect(comp); musBus = actx.createGain(); musBus.gain.value = 0.55; musBus.connect(comp); }
+let sfxBus = null, musBus = null, musicOn = false;      // music is off until someone presses N
+try { musicOn = localStorage.getItem('gcr-music2') === '1'; } catch (e) {}
+function setupBuses() { const comp = actx.createDynamicsCompressor(); comp.connect(actx.destination); sfxBus = actx.createGain(); sfxBus.gain.value = 0.85; sfxBus.connect(comp); musBus = actx.createGain(); musBus.gain.value = 0.16; musBus.connect(comp); }
 function tone(type, f0, f1, dur, vol, at = 0, bus = sfxBus) { if (!actx || !bus || vol <= 0) return; const t = actx.currentTime + at, o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g).connect(bus); o.start(t); o.stop(t + dur + 0.03); }
 function nz(vol, f0, f1, dur, type = 'bandpass', at = 0, q = 1) { if (!actx || !sfxBus || !noise || vol <= 0) return; const t = actx.currentTime + at, s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain(); s.buffer = noise; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f).connect(g).connect(sfxBus); s.start(t, Math.random() * 0.4, dur + 0.05); }
 const SFX = {
@@ -236,10 +236,9 @@ let mus = { name: null, step: 0, t: 0 };
 function setTrack(name) { if (mus.name === name) return; mus = { name, step: 0, t: actx ? actx.currentTime + 0.15 : 0 }; }
 function schedStep(name, T, step, t, sl) {
   const bi = step >> 4, bar = T.bars[bi], s = step & 15, ch = bar.m ? [0, 3, 7, 12] : [0, 4, 7, 12];
-  for (const n of bar.l) if (n[0] === s) { if (name === 'battle') { mnote('sawtooth', n[1], t, n[2] * sl * 0.95, 0.055); mnote('square', n[1] + 0.08, t, n[2] * sl * 0.95, 0.03); } else mnote('sine', n[1], t, n[2] * sl, 0.07); }
+  for (const n of bar.l) if (n[0] === s) { if (name === 'battle') { mnote('triangle', n[1], t, n[2] * sl * 0.95, 0.09); } else mnote('sine', n[1], t, n[2] * sl, 0.07); }
   if (name === 'battle') {
-    if (s % 2 === 0) mnote('square', bar.r + [0, 0, 12, 0, 0, 12, 7, 12][s / 2], t, sl * 1.5, 0.085);
-    mnote('square', bar.r + 24 + ch[[0, 2, 1, 2, 3, 2, 1, 2][s % 8]], t, sl * 0.8, 0.028);
+    if (s % 2 === 0) mnote('triangle', bar.r + [0, 0, 12, 0, 0, 12, 7, 12][s / 2], t, sl * 1.5, 0.13);
     if (s === 0 || s === 6 || s === 8 || (s === 14 && bi % 2)) mdrum('k', t); if (s === 4 || s === 12) mdrum('s', t); if (s % 2 === 0) mdrum(s === 14 ? 'o' : 'h', t); else mdrum('h', t, 0.5);
   } else {
     if (s === 0 || s === 8 || s === 6) mnote('triangle', bar.r, t, sl * 3, 0.16);
@@ -623,7 +622,7 @@ addEventListener('keydown', e => {
   if (!started || e.target.tagName === 'INPUT') return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (e.repeat) return;
   keys[e.code] = true; pressed.add(e.code); actx?.resume?.();
   if (phase === 'lobby') { const i = FKEYS.indexOf(my.f); if (e.code === 'KeyA' || e.code === 'ArrowLeft') pick(FKEYS[(i + FKEYS.length - 1) % FKEYS.length]); if (e.code === 'KeyD' || e.code === 'ArrowRight') pick(FKEYS[(i + 1) % FKEYS.length]); if (e.code === 'Enter') isHost ? $('start').click() : setReady(!ready); }
-  if (e.code === 'KeyN') { musicOn = !musicOn; try { localStorage.setItem('gcr-music', musicOn ? '1' : '0'); } catch (e2) {} toast(musicOn ? 'Music on' : 'Music off'); }
+  if (e.code === 'KeyN') { musicOn = !musicOn; try { localStorage.setItem('gcr-music2', musicOn ? '1' : '0'); } catch (e2) {} toast(musicOn ? 'Music on' : 'Music off'); }
   if (e.code === 'KeyM' && micOK) { muted = !muted; micTrack.enabled = !muted; drawMic(); }
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
