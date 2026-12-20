@@ -1,5 +1,5 @@
-# Group Chat Rumble
+# Wobble Party
 
-Browser platform brawler for 2-4 friends with voice chat. 3D view, flat-plane fighting. The whole game is `index.html`; fighters are defined in the `FIGHTERS` block at the top of the script.
+Browser party game for 2-6 friends with voice chat: a random 60-second mini-game every round, points across rounds, and a curse for whoever won the last one. The whole game is `index.html`; each mini-game is one entry in the `GAMES` block.
 
 Play: https://tzvigettenberg.github.io/wobble-room/
